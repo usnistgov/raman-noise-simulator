@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper describing the model (reference to be added on publication) and the software."
+title: "Raman Noise Simulator for Standard Single-Mode Fiber"
+version: 1.0.0
+date-released: 2026-12-15
+authors:
+  - family-names: Rahmouni
+    given-names: Anouar
+    affiliation: "National Institute of Standards and Technology (NIST)"
+    email: anouar.rahmouni@nist.gov
+repository-code: "https://github.com/usnistgov/raman-noise-simulator"
+url: "https://pages.nist.gov/raman-noise-simulator/"
+license-url: "https://github.com/usnistgov/raman-noise-simulator/blob/main/LICENSE.md"
+keywords:
+  - spontaneous Raman scattering
+  - optical fiber
+  - quantum networks
+  - quantum-classical coexistence
+  - Raman amplification
+  - distributed temperature sensing
