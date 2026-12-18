@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RJSMY46M5C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-RJSMY46M5C');
+</script>
+<!-- Old DAP UA tag -->
+<script async type="text/javascript" id="_fed_an_ua_tag" src="https://dap.digitalgov.gov/Universal-Federated-Analytics-Min.js?agency=NIST&subagency=github&pua=UA-66610693-1&yt=true&exts=ppsx,pps,f90,sch,rtf,wrl,txz,m1v,xlsm,msi,xsd,f,tif,eps,mpg,xml,pl,xlt,c">
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raman Noise Simulator for Standard Single-Mode Fiber</title>
+<meta name="description" content="Absolute spontaneous Raman scattering in standard single-mode fiber (SMF-28) from -50 to +50 THz: photon rates, count rates and Raman coefficients for any pump and detection wavelength.">
+<link rel="stylesheet" href="style.css">
+<!-- NIST header and footer -->
+<link rel="stylesheet" href="https://pages.nist.gov/nist-header-footer/css/nist-combined.css">
+<script src="https://pages.nist.gov/nist-header-footer/js/nist-header-footer.js" type="text/javascript" defer="defer"></script>
+<!-- NIST exit notice for external links -->
+<link rel="stylesheet" type="text/css" href="https://pages.nist.gov/leaveNotice/css/jquery.leaveNotice.css" />
+<script type="text/javascript" src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+<script type="text/javascript" src="https://pages.nist.gov/leaveNotice/js/jquery.leaveNotice-nist.min.js"></script>
+<script type="text/javascript">
+ $(function(){
+ $('a[rel=external]').leaveNotice({ siteName: 'Raman Noise Simulator' });
+ });
+</script>
+</head>
+<body>
+<header>
+  <h1>Raman Noise Simulator</h1>
+  <p class="sub">Absolute spontaneous Raman scattering in standard single-mode fiber (SMF-28), from &minus;50 to +50&nbsp;THz &middot; model <span id="version"></span></p>
+</header>
+
+<nav class="tabs"><button type="button" id="tb-single" class="on">Single pump</button><button type="button" id="tb-link">Network link</button></nav>
+
+<div id="tab-single">
+<main>
+<section class="panel" id="controls" aria-label="Inputs">
+  <fieldset>
+    <legend>Pump</legend>
+    <div class="crow"><span class="lbl">Wavelength</span><span class="pair2"><select id="lpg" aria-label="Pump channel type"><option value="custom">Any λ</option><option value="dwdm100">DWDM 100G</option><option value="dwdm50">DWDM 50G</option><option value="cwdm">CWDM</option></select><span class="unitbox"><input id="lp" type="number" step="0.01" value="1310" aria-label="Pump wavelength"><i>nm</i></span><select id="lpc" aria-label="Pump channel" hidden></select></span></div>
+    <div class="crow"><span class="lbl">Power</span><span class="unitbox"><input id="pw" type="number" step="any" value="1" aria-label="Pump power"><select id="pwu" aria-label="Power unit"><option>mW</option><option>dBm</option></select></span></div>
+    <div class="crow"><span class="lbl">Power given at</span><span class="seg sm" data-for="pumpAt"><button type="button" data-v="input">fiber input</button><button type="button" data-v="output">fiber output</button></span><input type="hidden" id="pumpAt" value="input"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Detection</legend>
+    <div class="crow"><span class="lbl">Wavelength</span><span class="pair2"><select id="lsg" aria-label="Detection channel type"><option value="custom">Any λ</option><option value="dwdm100">DWDM 100G</option><option value="dwdm50">DWDM 50G</option><option value="cwdm">CWDM</option></select><span class="unitbox"><input id="ls" type="number" step="0.01" value="1550" aria-label="Detection wavelength"><i>nm</i></span><select id="lsc" aria-label="Detection channel" hidden></select></span></div>
+    <div class="crow"><span class="lbl">Filter bandwidth</span><span class="unitbox"><input id="bw" type="number" step="any" value="100" aria-label="Detection bandwidth"><select id="bwu" aria-label="Bandwidth unit"><option>GHz</option><option>nm</option></select></span></div>
+    <details class="fold2"><summary>Detector: <span id="detSum">ideal</span></summary>
+      <div class="crow"><span class="lbl">Efficiency η</span><input id="eta" type="number" step="any" min="0" max="1" value="1"></div>
+      <div class="crow"><span class="lbl">Dark counts</span><span class="unitbox"><input id="dark" type="number" step="any" min="0" value="0"><i>/s</i></span></div>
+      <div class="crow"><span class="lbl">Dead time</span><span class="unitbox"><input id="dead" type="number" step="any" min="0" value="0"><i>ns</i></span></div>
+    </details>
+  </fieldset>
+  <fieldset>
+    <legend>Fiber</legend>
+    <div class="crow"><span class="lbl">Length</span><span class="unitbox"><input id="L" type="number" step="any" min="0.001" value="25"><i>km</i></span></div>
+    <div class="crow"><span class="lbl">Temperature</span><span class="unitbox"><input id="T" type="number" step="any" value="21"><i>°C</i></span></div>
+    <div class="crow"><span class="lbl">Raman noise</span><span class="seg sm" data-for="dir"><button type="button" data-v="forward">forward</button><button type="button" data-v="backward">backward</button><button type="button" data-v="both">both</button></span><input type="hidden" id="dir" value="forward"></div>
+  </fieldset>
+  <details class="fold2"><summary>Plot options</summary>
+    <label>Spectrum shows<select id="yq">
+      <option value="rate">photon rate at the fiber end</option>
+      <option value="counts">detected count rate</option>
+      <option value="beta">Raman coefficient &beta; at this pump</option>
+      <option value="beta1550">&beta; referenced to a 1550 nm pump</option></select></label>
+    <label>Spectrum axis<select id="xq">
+      <option value="ls">detection wavelength</option>
+      <option value="shift">Raman shift</option>
+      <option value="fs">detection frequency</option></select></label>
+    <label>Scale<select id="scale"><option value="log">logarithmic</option><option value="linear">linear</option></select></label>
+    <label>Second plot versus<select id="vs">
+      <option value="L">fiber length</option>
+      <option value="P">pump power</option>
+      <option value="T">temperature</option></select></label>
+  </details>
+  <p class="buttons"><button id="reset" type="button">Reset</button> <button id="csv" type="button">Download spectrum (CSV)</button> <button id="link" type="button">Copy link to these settings</button></p>
+</section>
+
+<section class="panel" id="results" aria-label="Results">
+  <div id="summary"></div>
+  <ul id="warnings"></ul>
+  <div id="specPlot" class="plot"></div>
+  <div id="vsPlot" class="plot"></div>
+</section>
+</main>
+</div>
+
+<div id="tab-link" hidden>
+<p class="lintro">Build your link: add the classical channels and quantum receivers at each end. The Raman noise counts update as you type.</p>
+<ul id="lWarn" class="warnlist"></ul>
+<div class="linkgrid" id="linkApp">
+  <section class="endcard" id="endA" aria-label="End A"></section>
+  <div class="mux" id="muxA" aria-hidden="true"></div>
+  <section class="fibcard" id="fibCard" aria-label="Fiber"></section>
+  <div class="mux" id="muxB" aria-hidden="true"></div>
+  <section class="endcard endB" id="endB" aria-label="End B"></section>
+</div>
+<div class="lfoot">
+  <details><summary>Results table</summary><div id="lResults"></div></details>
+  <p class="buttons"><button id="lReset" type="button">Reset</button> <button id="lCsv" type="button">Download results (CSV)</button></p>
+  <p class="note">Spontaneous Raman scattering only, from the same model as the single-pump tab. Not included: leakage of classical light through the quantum filter, four-wave mixing, Rayleigh backscattering, and Raman power transfer between classical channels. A classical channel sent from the same end as a receiver gives backward (counter-propagating) Raman noise there; one sent from the other end gives forward (co-propagating) noise. Count rate = &eta;&middot;N + dark counts, with a non-paralyzable dead time. With several classical channels, the model uncertainty is taken as fully correlated.</p>
+</div>
+</div>
+
+<section class="about">
+  <h2>About the model</h2>
+  <p>The simulator uses the absolute model of spontaneous Raman scattering in standard single-mode fiber (SMF-28) from Rahmouni et al. (see Citation), valid from &minus;50 to +50&nbsp;THz with a relative standard uncertainty of 2.3&ndash;3.6% (k&nbsp;=&nbsp;1). Definitions, equations and the range of validity are given in the paper.</p>
+  <h2>Citation</h2>
+  <p id="cite">A. Rahmouni et al., absolute spontaneous Raman scattering in standard single-mode fiber (manuscript in preparation). The reference will be added here on publication.</p>
+  <p>Repository: <a id="repo" rel="external" href="https://github.com/usnistgov/raman-noise-simulator">github.com/usnistgov/raman-noise-simulator</a>.</p>
+</section>
+
+<footer>
+  <p>Developed at the National Institute of Standards and Technology (NIST), Quantum Communications and Networks. Contact: Anouar Rahmouni, <a href="mailto:anouar.rahmouni@nist.gov">anouar.rahmouni@nist.gov</a>.</p>
+  <p class="disclaimer">NIST-developed software is provided by NIST as a public service and is expressly provided &ldquo;AS IS.&rdquo; NIST makes no warranty of any kind, express, implied, in fact or arising by operation of law, including, without limitation, the implied warranty of merchantability, fitness for a particular purpose, non-infringement and data accuracy. See the <a rel="external" href="https://github.com/usnistgov/raman-noise-simulator/blob/main/LICENSE.md">full license and disclaimer</a>. Certain commercial products are identified only to specify the measurement; such identification does not imply recommendation or endorsement by NIST.</p>
+</footer>
+
+<script src="vendor/plotly.min.js"></script>
+<script src="model_parameters.js"></script>
+<script src="raman_model.js"></script>
+<script src="app.js"></script>
+<script src="link.js"></script>
+</body>
+</html>
