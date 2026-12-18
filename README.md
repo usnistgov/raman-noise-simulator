@@ -6,6 +6,10 @@ coefficients, with the relative standard uncertainty of the model.
 
 **Web version:** <https://pages.nist.gov/raman-noise-simulator/>. It runs in the browser; there is nothing to install.
 
+Two tabs: **Single pump** (one pump, one detection band, with the spectrum and the length dependence) and
+**Network link** (Raman noise at both ends of a fiber link carrying several classical channels and quantum
+receivers, DWDM, CWDM or free wavelengths).
+
 The simulator implements the model of
 
 > A. Rahmouni *et al.*, absolute spontaneous Raman scattering in standard single-mode fiber
@@ -15,13 +19,13 @@ The simulator implements the model of
 
 The Raman coefficient β is the number of spontaneous Raman photons generated per pump photon, per kilometer of
 fiber and per gigahertz of detection bandwidth. Fourteen vibrational lines of silica, fitted to absolutely
-calibrated measurements on the Stokes side only (pump wavelengths 1270–1610 nm, 657 points up to +49.5 THz,
+calibrated measurements on the Stokes side only (pump wavelengths 1270–1610 nm, 594 points up to +49.5 THz,
 relative root-mean-square deviation 3.0 %), describe its dependence on the Raman shift Δν = ν<sub>p</sub> − ν<sub>s</sub>:
 
     β_1550(Δν, T) = Σ_i A_i [exp(−(Δν − ν_i)²/2σ_i²) − exp(−(Δν + ν_i)²/2σ_i²)] / (1 − exp(−hΔν/k_B T))
 
-The anti-Stokes side (Δν < 0) follows from detailed balance without any free parameter, and it agrees with the
-anti-Stokes measurements down to the detection limit at −36 THz. For a pump at λ<sub>p</sub> and detection at λ<sub>s</sub>,
+The anti-Stokes side (Δν < 0) follows from detailed balance without any free parameter; the paper compares it
+with anti-Stokes measurements down to the detection limit at −36 THz. For a pump at λ<sub>p</sub> and detection at λ<sub>s</sub>,
 
     β(λ_p, λ_s) = β_1550(Δν) · A_eff(1550, 1550)/A_eff(λ_p, λ_s) · 1550²/(λ_p λ_s)
 
@@ -34,7 +38,7 @@ The photon rate leaving the fiber in a detection band B is
 Here Φ<sub>p</sub> is the pump photon rate launched into the fiber and α(λ) is the fitted attenuation model of
 the measured fiber (1220–1700 nm). The detected count rate is (ηN + dark counts)/(1 + (ηN + dark counts)τ) for a
 detection efficiency η and a non-paralyzable dead time τ. The relative standard uncertainty of the model is
-3.5–4.4 % (k = 1) over −50 to +50 THz; the simulator interpolates the full curve of the paper.
+2.3–3.6 % (k = 1) over −50 to +50 THz; the simulator interpolates the full curve of the paper.
 
 ### Validity
 

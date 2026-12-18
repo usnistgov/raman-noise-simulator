@@ -1,22 +1,59 @@
-// User interface of the Raman noise simulator (static page). All physics is in raman_model.js.
+// User interface of the single-pump tab (static page). All physics is in raman_model.js.
+// Raman coefficients are shown in the units of the paper, m^-1 per 100 GHz (the model works in km^-1 GHz^-1).
 (function () {
   "use strict";
   var M = window.RamanModel, P = M.params, c = M.c;
-  var DEF = { lp: 1310, ls: 1550, pw: 1, pwu: "mW", pumpAt: "input", bw: 100, bwu: "GHz", L: 25, T: 21,
-              dir: "forward", eta: 1, dark: 0, dead: 0, yq: "rate", xq: "ls", scale: "log", vs: "L" };
+  var BU = 0.1;                                            // km^-1 GHz^-1 -> m^-1 (100 GHz)^-1
+  var DEF = { lpg: "custom", lpc: 35, lp: 1310, lsg: "custom", lsc: 35, ls: 1550, pw: 1, pwu: "mW", pumpAt: "input", bw: 100, bwu: "GHz",
+              L: 25, T: 21, dir: "forward", eta: 1, dark: 0, dead: 0, yq: "rate", xq: "ls", scale: "log", vs: "L" };
+  var STR = ["lpg", "lsg", "pwu", "pumpAt", "bwu", "dir", "yq", "xq", "scale", "vs"];
   var IDS = Object.keys(DEF);
   var COL = { forward: "#1f5fa8", backward: "#d0711b" };
   var FILL = { forward: "rgba(31,95,168,0.2)", backward: "rgba(208,113,27,0.2)" };
-  var NAME = { forward: "forward", backward: "backward" };
   var el = function (id) { return document.getElementById(id); };
-  document.getElementById("version").textContent = M.version;
+  el("version").textContent = M.version;
 
+  // ------------------------------------------------------------ channel grids (as in the network-link tab)
+  function dwdmNm(n) { return c / ((190.0 + 0.1 * n) * 1e12) * 1e9; }     // ITU-T G.694.1, ch 35 = 1549.32 nm
+  var CWDM = []; for (var l = 1271; l <= 1611; l += 20) CWDM.push(l);       // ITU-T G.694.2
+  function chList(g) { var o = []; if (g === "cwdm") return CWDM; for (var n = 17; n <= 61 + 1e-9; n += (g === "dwdm50" ? 0.5 : 1)) o.push(Math.round(n * 10) / 10); return o; }
+  function gridNm(g, ch) { return g === "cwdm" ? +ch : dwdmNm(+ch); }
+  function nearestCh(g, lam) {                             // channel of grid g closest to wavelength lam
+    var L = chList(g), best = L[0];
+    L.forEach(function (v) { if (Math.abs(gridNm(g, v) - lam) < Math.abs(gridNm(g, best) - lam)) best = v; });
+    return best;
+  }
+  function fillCh(w, g, cur) {
+    var L = chList(g);
+    el(w + "c").innerHTML = L.map(function (v) {
+      return "<option value=\"" + v + "\">" + (g === "cwdm" ? v + " nm" : "ch " + v + " · " + dwdmNm(v).toFixed(2) + " nm") + "</option>";
+    }).join("");
+    el(w + "c").value = L.map(String).indexOf(String(cur)) >= 0 ? cur : nearestCh(g, parseFloat(el(w).value));
+  }
+  function showGrid(w) {
+    var g = el(w + "g").value;
+    el(w).parentNode.hidden = g !== "custom"; el(w + "c").hidden = g === "custom";
+  }
+  function syncSeg() {
+    [].forEach.call(document.querySelectorAll("#tab-single .seg"), function (sg) {
+      var v = el(sg.getAttribute("data-for")).value;
+      [].forEach.call(sg.querySelectorAll("button"), function (b) { b.classList.toggle("on", b.getAttribute("data-v") === v); });
+    });
+  }
+
+  // ------------------------------------------------------------ settings
   function read() {
     var s = {};
-    IDS.forEach(function (k) { var v = el(k).value; s[k] = (typeof DEF[k] === "number") ? parseFloat(v) : v; });
+    IDS.forEach(function (k) { var v = el(k).value; s[k] = STR.indexOf(k) >= 0 ? v : parseFloat(v); });
+    if (s.lpg !== "custom") s.lp = gridNm(s.lpg, s.lpc);
+    if (s.lsg !== "custom") s.ls = gridNm(s.lsg, s.lsc);
     return s;
   }
-  function write(s) { IDS.forEach(function (k) { if (s[k] !== undefined) el(k).value = s[k]; }); }
+  function write(s) {
+    IDS.forEach(function (k) { if (s[k] !== undefined && k !== "lpc" && k !== "lsc") el(k).value = s[k]; });
+    ["lp", "ls"].forEach(function (w) { if (el(w + "g").value !== "custom") fillCh(w, el(w + "g").value, s[w + "c"]); showGrid(w); });
+    syncSeg();
+  }
   function pumpmW(s) { return s.pwu === "dBm" ? Math.pow(10, s.pw / 10) : s.pw; }
   function bwGHz(s, ls) { return s.bwu === "nm" ? M.bwNmToGHz(s.bw, ls) : s.bw; }
   function dirs(s) { return s.dir === "both" ? ["forward", "backward"] : [s.dir]; }
@@ -41,34 +78,34 @@
     return r;
   }
   function yval(s, r) {
-    return { rate: r.photons_per_s, counts: r.counts, beta: r.beta_per_km_GHz, beta1550: r.beta_1550_per_km_GHz }[s.yq];
+    return { rate: r.photons_per_s, counts: r.counts, beta: BU * r.beta_per_km_GHz, beta1550: BU * r.beta_1550_per_km_GHz }[s.yq];
   }
-  var YLAB = { rate: "Photon rate (s⁻¹)", counts: "Count rate (s⁻¹)",
-               beta: "β (km⁻¹ GHz⁻¹)", beta1550: "β₁₅₅₀ (km⁻¹ GHz⁻¹)" };
+  var YLAB = { rate: "Photon rate (s⁻¹)", counts: "Count rate (s⁻¹)", beta: "β (m⁻¹/100 GHz)", beta1550: "β₁₅₅₀ (m⁻¹/100 GHz)" };
+
+  // the detection band may not contain the pump
+  function overlap(s) { return Math.abs(c / (s.lp * 1e-9) - c / (s.ls * 1e-9)) <= bwGHz(s, s.ls) * 1e9 / 2; }
 
   function summary(s) {
     var D = dirs(s), R = {};
     D.forEach(function (d) { R[d] = calc(s, d); });
     var r0 = R[D[0]], u = r0.u_rel_k1;
-    var rows = [["Raman shift Δν = ν<sub>p</sub> − ν<sub>s</sub>", fmt(r0.shift_THz, 4) + " THz (" + (r0.shift_THz > 0 ? "Stokes" : "anti-Stokes") + ")"],
-                ["Detection bandwidth", fmt(bwGHz(s, s.ls), 4) + " GHz"]];
-    var h = "<table>";
-    rows.forEach(function (x) { h += "<tr><td>" + x[0] + "</td><td class=v>" + x[1] + "</td></tr>"; });
+    var h = "<div class=shiftline>Raman shift Δν = ν<sub>p</sub> − ν<sub>s</sub> = <b>" + fmt(r0.shift_THz, 4) + " THz</b> (" + (r0.shift_THz > 0 ? "Stokes" : "anti-Stokes")
+      + ") · detection band " + fmt(bwGHz(s, s.ls), 4) + " GHz</div><div class=rcards>";
     D.forEach(function (d) {
-      var r = R[d], end = d === "forward" ? "far end, z = L" : "pump input, z = 0";
-      h += "<tr><th colspan=2>" + (D.length > 1 ? NAME[d] + " " : "") + "Raman noise leaving the fiber (" + end + ")</th></tr>";
-      h += "<tr class=big><td>Photon rate</td><td class=v>" + fmt(r.photons_per_s) + " s⁻¹</td></tr>";
-      h += "<tr><td>Power</td><td class=v>" + fmt(r.power_W) + " W (" + (isFinite(r.power_dBm) ? r.power_dBm.toFixed(2) : "–") + " dBm)</td></tr>";
-      h += "<tr><td>Detected count rate</td><td class=v>" + fmt(r.counts) + " s⁻¹</td></tr>";
-      h += "<tr><td>Effective length L<sub>eff</sub></td><td class=v>" + fmt(r.L_eff_km, 4) + " km</td></tr>";
+      var r = R[d];
+      h += "<div class=\"rcard " + d + "\"><div class=rtitle>" + (d === "forward" ? "Forward Raman noise, at the far end (z = L)" : "Backward Raman noise, at the pump input (z = 0)") + "</div>"
+        + "<div class=big>" + fmt(r.counts, 3) + "<span> counts/s</span></div>"
+        + "<div class=sub>" + fmt(r.photons_per_s, 3) + " photons/s · " + (isFinite(r.power_dBm) ? r.power_dBm.toFixed(1) : "–") + " dBm · "
+        + (isFinite(u) ? "±" + (100 * u).toFixed(1) + " % (k = 1)" : "outside the model range") + "</div></div>";
     });
-    h += "<tr><th colspan=2>Model</th></tr>";
-    h += "<tr><td>Relative standard uncertainty (k = 1)</td><td class=v>" + (isFinite(u) ? (100 * u).toFixed(1) + " %" : "outside the model range") + "</td></tr>";
-    h += "<tr><td>β at this pump / referenced to 1550 nm</td><td class=v>" + fmt(r0.beta_per_km_GHz, 4) + " / " + fmt(r0.beta_1550_per_km_GHz, 4) + " km⁻¹ GHz⁻¹</td></tr>";
-    h += "<tr><td>Pump at fiber input / output</td><td class=v>" + fmt(r0.pump_in_mW, 4) + " / " + fmt(r0.pump_out_mW, 4) + " mW</td></tr>";
-    h += "<tr><td>Attenuation at pump / detection</td><td class=v>" + r0.alpha_p_dB_km.toFixed(4) + " / " + r0.alpha_s_dB_km.toFixed(4) + " dB/km</td></tr>";
-    h += "</table>";
-    el("summary").innerHTML = h;
+    h += "</div><details class=fold2><summary>Details</summary><table>";
+    var rows = [["Raman coefficient β at this pump", fmt(BU * r0.beta_per_km_GHz, 4) + " m⁻¹/100 GHz"],
+                ["β referenced to a 1550 nm pump", fmt(BU * r0.beta_1550_per_km_GHz, 4) + " m⁻¹/100 GHz"],
+                ["Pump at fiber input / output", fmt(r0.pump_in_mW, 4) + " / " + fmt(r0.pump_out_mW, 4) + " mW"],
+                ["Attenuation at pump / detection", r0.alpha_p_dB_km.toFixed(4) + " / " + r0.alpha_s_dB_km.toFixed(4) + " dB/km"]];
+    D.forEach(function (d) { rows.push(["Effective length L<sub>eff</sub>, " + d, fmt(R[d].L_eff_km, 4) + " km"]); });
+    rows.forEach(function (x) { h += "<tr><td>" + x[0] + "</td><td class=v>" + x[1] + "</td></tr>"; });
+    el("summary").innerHTML = h + "</table></details>";
     el("warnings").innerHTML = r0.warnings.map(function (w) { return "<li>" + w + "</li>"; }).join("");
   }
 
@@ -86,6 +123,8 @@
     return out;
   }
   function xval(s, p) { return s.xq === "shift" ? p.d : (s.xq === "fs" ? p.fs : p.ls); }
+  function xOfLs(s, ls) { var fp = c / (s.lp * 1e-9), fs = c / (ls * 1e-9); return xval(s, { d: (fp - fs) / 1e12, ls: ls, fs: fs / 1e12 }); }
+  function xOfShift(s, d) { var fs = c / (s.lp * 1e-9) - d * 1e12; return xval(s, { d: d, ls: c / fs * 1e9, fs: fs / 1e12 }); }
   var XLAB = { ls: "Detection wavelength (nm)", shift: "Raman shift Δν = ν<sub>p</sub> − ν<sub>s</sub> (THz)", fs: "Detection frequency (THz)" };
   var lastSpectrum = null;
 
@@ -94,12 +133,13 @@
              yaxis: { title: { text: yt, standoff: 8 }, automargin: true, type: s.scale === "log" ? "log" : "linear", exponentformat: "power", showline: true, mirror: true, linecolor: "#888" },
              legend: { orientation: "h", y: 1.02, yanchor: "bottom", x: 0 }, hovermode: "x unified", font: { size: 13 } };
   }
-  function plotSpectrum(s) {
+  function plotSpectrum(s, blocked) {
     var pts = spectrumData(s), traces = [], D = s.yq.indexOf("beta") === 0 ? ["forward"] : dirs(s);
-    var csv = ["detection_wavelength_nm,raman_shift_THz,u_rel_k1," + D.map(function (d) { return d + "_" + s.yq; }).join(",")];
+    var unit = s.yq.indexOf("beta") === 0 ? "_m-1_per_100GHz" : "_per_s";
+    var csv = ["detection_wavelength_nm,raman_shift_THz,u_rel_k1," + D.map(function (d) { return d + "_" + s.yq + unit; }).join(",")];
     var cols = {};
     D.forEach(function (d) {
-      var col = COL[d], tag = D.length > 1 ? NAME[d] + " " : "";
+      var col = COL[d], tag = D.length > 1 ? d + " " : "";
       [-1, 1].forEach(function (side) {                       // anti-Stokes and Stokes as separate segments
         var x = [], y = [], lo = [], hi = [];
         pts.forEach(function (p) {
@@ -117,15 +157,22 @@
                       showlegend: first, hovertemplate: "%{y:.4g}<extra>" + tag + "model</extra>" });
       });
       var r0 = calc(s, d), v0 = yval(s, r0);
-      if (isFinite(r0.u_rel_k1)) traces.push({ x: [xval(s, { d: r0.shift_THz, ls: s.ls, fs: c / (s.ls * 1e-9) / 1e12 })], y: [v0], mode: "markers",
+      if (!blocked && isFinite(r0.u_rel_k1)) traces.push({ x: [xOfLs(s, s.ls)], y: [v0], mode: "markers",
         marker: { color: col, size: 10, symbol: "circle-open", line: { width: 2 } }, name: tag + "selected detection wavelength" });
     });
     Object.keys(cols).forEach(function (k) { csv.push(cols[k].join(",")); });
     lastSpectrum = csv.join("\n");
-    var lay = layout(XLAB[s.xq], YLAB[s.yq], s);
-    var xp = s.xq === "shift" ? 0 : (s.xq === "fs" ? c / (s.lp * 1e-9) / 1e12 : s.lp);
-    lay.shapes = [{ type: "line", x0: xp, x1: xp, yref: "paper", y0: 0, y1: 1, line: { color: "#999", dash: "dot", width: 1 } }];
-    lay.annotations = [{ x: xp, yref: "paper", y: 1, text: "pump", showarrow: false, yanchor: "bottom", font: { size: 11, color: "#777" } }];
+    var lay = layout(XLAB[s.xq], YLAB[s.yq], s), cm = P.closest_measured_shift_THz, xp = xOfShift(s, 0);
+    // pump, the unmeasured band around it, and the region below the single-mode cutoff
+    lay.shapes = [{ type: "rect", x0: xOfShift(s, -cm), x1: xOfShift(s, cm), yref: "paper", y0: 0, y1: 1, fillcolor: "rgba(120,120,120,0.18)", line: { width: 0 } },
+                  { type: "line", x0: xp, x1: xp, yref: "paper", y0: 0, y1: 1, line: { color: "#999", dash: "dot", width: 1 } }];
+    lay.annotations = [{ x: xp, yref: "paper", y: 1, text: "pump (±" + cm + " THz not measured)", showarrow: false, yanchor: "bottom", font: { size: 11, color: "#777" } }];
+    var lsMin = Math.min.apply(null, pts.map(function (p) { return p.ls; })), cut = P.single_mode_cutoff_nm;
+    if (lsMin < cut) {
+      var xa = xOfLs(s, lsMin), xb = xOfLs(s, cut);
+      lay.shapes.push({ type: "rect", x0: xa, x1: xb, yref: "paper", y0: 0, y1: 1, fillcolor: "rgba(154,75,0,0.10)", line: { width: 0 } });
+      lay.annotations.push({ x: (xa + xb) / 2, yref: "paper", y: 0.02, text: "below " + cut + " nm:<br>not single-mode", showarrow: false, yanchor: "bottom", font: { size: 10, color: "#9a4b00" } });
+    }
     Plotly.react("specPlot", traces, lay, { responsive: true, displaylogo: false });
   }
 
@@ -137,7 +184,7 @@
     var yq = s.yq.indexOf("beta") === 0 ? "rate" : s.yq;
     D.forEach(function (d) {
       var y = xs.map(function (x) { return yval({ yq: yq }, calc(s, d, over(x))); });
-      traces.push({ x: xs, y: y, mode: "lines", line: { color: COL[d], width: 2 }, name: D.length > 1 ? NAME[d] : "model", hovertemplate: "%{y:.4g}<extra></extra>" });
+      traces.push({ x: xs, y: y, mode: "lines", line: { color: COL[d], width: 2 }, name: D.length > 1 ? d : "model", hovertemplate: "%{y:.4g}<extra></extra>" });
       var x0 = s.vs === "L" ? s.L : (s.vs === "P" ? pumpmW(s) : s.T);
       traces.push({ x: [x0], y: [yval({ yq: yq }, calc(s, d))], mode: "markers", marker: { color: COL[d], size: 10, symbol: "circle-open", line: { width: 2 } }, showlegend: false });
     });
@@ -153,26 +200,46 @@
 
   function update() {
     var s = read();
+    el("detSum").textContent = (s.eta === 1 && !s.dark && !s.dead) ? "ideal" : "η " + s.eta + " · dark " + s.dark + "/s · dead " + s.dead + " ns";
     if (!valid(s)) { el("warnings").innerHTML = "<li>Enter valid numbers (positive wavelengths, bandwidth, length).</li>"; return; }
-    summary(s); plotSpectrum(s); plotVs(s);
-    history.replaceState(null, "", "#" + IDS.map(function (k) { return k + "=" + encodeURIComponent(s[k]); }).join("&"));
+    var blocked = overlap(s);
+    if (blocked) {
+      el("summary").innerHTML = "<div class=err>Not allowed: the detection band (" + fmt(s.ls, 6) + " nm, " + fmt(bwGHz(s, s.ls), 4)
+        + " GHz) contains the pump wavelength. Choose a detection wavelength away from the pump.</div>";
+      el("warnings").innerHTML = "";
+      el("vsPlot").style.display = "none";
+    } else { summary(s); el("vsPlot").style.display = ""; plotVs(s); }
+    plotSpectrum(s, blocked);
+    history.replaceState(null, "", location.search + "#" + IDS.map(function (k) { return k + "=" + encodeURIComponent(s[k]); }).join("&"));
   }
 
-  // restore settings from the link (#lp=...&ls=...)
-  var init = Object.assign({}, DEF);
+  // ------------------------------------------------------------ events
+  var init = Object.assign({}, DEF);                     // restore settings from the link (#lp=...&ls=...)
   location.hash.slice(1).split("&").forEach(function (kv) {
     var p = kv.split("="); if (p.length === 2 && DEF.hasOwnProperty(p[0])) init[p[0]] = decodeURIComponent(p[1]);
   });
   write(init);
-  IDS.forEach(function (k) { el(k).addEventListener("change", update); });
+  var SPECIAL = ["lpg", "lsg", "pwu", "bwu"];
+  IDS.forEach(function (k) { if (SPECIAL.indexOf(k) < 0) el(k).addEventListener("change", update); });
   ["lp", "ls", "pw", "bw", "L", "T", "eta", "dark", "dead"].forEach(function (k) { el(k).addEventListener("keydown", function (e) { if (e.key === "Enter") update(); }); });
+  ["lp", "ls"].forEach(function (w) {                       // channel type: keep the wavelength (nearest channel)
+    el(w + "g").addEventListener("change", function () {
+      var g = el(w + "g").value, prev = el(w + "c").hidden ? parseFloat(el(w).value) : gridNm(el(w + "c").getAttribute("data-g") || "dwdm100", el(w + "c").value);
+      if (g === "custom") el(w).value = Math.round(prev * 100) / 100;
+      else { el(w).value = prev; fillCh(w, g, nearestCh(g, prev)); el(w + "c").setAttribute("data-g", g); }
+      showGrid(w); update();
+    });
+  });
+  [].forEach.call(document.querySelectorAll("#tab-single .seg button"), function (b) {
+    b.addEventListener("click", function () { el(b.parentNode.getAttribute("data-for")).value = b.getAttribute("data-v"); syncSeg(); update(); });
+  });
   el("pwu").addEventListener("change", function () {                  // keep the same power when switching unit
     var v = parseFloat(el("pw").value);
     el("pw").value = el("pwu").value === "dBm" ? (10 * Math.log10(v)).toFixed(3) : Math.pow(10, v / 10).toPrecision(4);
     update();
   });
   el("bwu").addEventListener("change", function () {                  // keep the same bandwidth when switching unit
-    var v = parseFloat(el("bw").value), ls = parseFloat(el("ls").value);
+    var v = parseFloat(el("bw").value), ls = read().ls;
     el("bw").value = el("bwu").value === "nm" ? (v / M.bwNmToGHz(1, ls)).toPrecision(4) : M.bwNmToGHz(v, ls).toPrecision(4);
     update();
   });
@@ -187,5 +254,6 @@
     if (navigator.clipboard) navigator.clipboard.writeText(location.href);
     el("link").textContent = "Link copied"; setTimeout(function () { el("link").textContent = "Copy link to these settings"; }, 1500);
   });
+  ["lp", "ls"].forEach(function (w) { el(w + "c").setAttribute("data-g", el(w + "g").value); });
   update();
 })();

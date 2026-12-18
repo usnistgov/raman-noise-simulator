@@ -5,7 +5,7 @@ header { padding: 18px 24px 8px; }
 h1 { margin: 0; font-size: 24px; font-weight: 600; }
 h2 { font-size: 17px; margin: 18px 0 6px; }
 .sub { margin: 4px 0 0; color: var(--muted); }
-main { display: grid; grid-template-columns: 330px 1fr; gap: 16px; padding: 8px 24px; align-items: start; }
+main { display: grid; grid-template-columns: 360px 1fr; gap: 16px; padding: 8px 24px; align-items: start; }
 @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
 fieldset { border: 0; border-top: 1px solid var(--line); margin: 0 0 6px; padding: 8px 0 2px; }
@@ -29,3 +29,98 @@ button:hover { background: #e6eaef; }
 footer { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); margin-top: 12px; }
 .disclaimer { font-size: 11.5px; }
 a { color: var(--accent); }
+/* tabs */
+.tabs { padding: 4px 24px 0; display: flex; gap: 4px; }
+.tabs button { border-radius: 8px 8px 0 0; border: 1px solid var(--line); border-bottom: 0; padding: 7px 18px; font-size: 14px; background: #e9edf2; color: var(--muted); }
+.tabs button.on { background: var(--card); font-weight: 600; color: var(--accent); }
+
+/* network-link tab: End A | MUX | fiber | MUX | End B */
+.lintro { margin: 10px 24px 0; color: var(--muted); }
+.warnlist { margin: 6px 24px; padding-left: 18px; color: var(--warn); font-size: 13.5px; }
+.linkgrid { display: grid; grid-template-columns: minmax(300px, 470px) 100px minmax(240px, 280px) 100px minmax(300px, 470px); justify-content: center;
+            column-gap: 0; padding: 8px 24px; align-items: stretch; }
+.endcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 14px; box-shadow: 0 1px 3px rgba(20,30,50,.06); }
+.endhead { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+.secthead { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 6px; }
+.item { position: relative; border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; padding: 8px 10px; margin: 0 0 8px; background: #fcfdfe; }
+.item::after { content: ""; position: absolute; top: 21px; right: -16px; width: 15px; height: 2px; background: var(--c); }   /* wire to the card edge, the MUX drawing continues it */
+.endB .item { border-left: 1px solid var(--line); border-right: 4px solid var(--c); }
+.endB .item::after { right: auto; left: -16px; }
+.ihead { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.badge { background: var(--c); color: #fff; font-weight: 700; font-size: 12px; border-radius: 10px; padding: 1px 8px; }
+.x { margin-left: auto; border: 0; background: none; font-size: 17px; line-height: 1; color: #9aa3ad; padding: 0 2px; }
+.x:hover { color: #c0392b; background: none; }
+.irow { display: grid; grid-template-columns: 1fr 1.15fr; gap: 6px; align-items: center; margin: 4px 0; }
+.lbl { font-size: 13.5px; }
+.unitbox { display: flex; align-items: center; gap: 4px; }
+.unitbox i { font-style: normal; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.unitbox select { width: auto; }
+.add { display: block; width: 100%; border: 1px dashed #b9c1ca; background: #fff; color: var(--accent); border-radius: 8px; padding: 5px; }
+.add:hover { background: #f1f6fc; }
+.fold { border: 0; background: none; padding: 4px 0; color: var(--accent); font-size: 13px; text-align: left; }
+.fold:hover { background: none; text-decoration: underline; }
+.detbox { background: #f4f7fa; border-radius: 6px; padding: 4px 8px; margin: 2px 0 4px; }
+.detbox label { grid-template-columns: 1fr 150px; font-size: 13.5px; }
+.res { margin-top: 6px; border-top: 1px solid #edf0f3; padding-top: 6px; }
+.res .big { font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.res .big span { font-size: 14px; font-weight: 500; color: var(--muted); }
+.res .sub { font-size: 12.5px; color: var(--muted); margin: 2px 0 4px; }
+.bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: #eef0f3; margin: 4px 0; }
+.bar span { display: block; height: 100%; }
+.lg { font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.muted { color: var(--muted); font-weight: 400; }
+.item.bad { border-color: #c0392b; background: #fdf3f2; }
+.err { color: #a12a1e; font-size: 13px; font-weight: 600; }
+.ltab td.errc { color: #a12a1e; }
+.mux { position: relative; overflow: visible; }
+.mux svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.fibcard { align-self: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; position: relative; box-shadow: 0 1px 3px rgba(20,30,50,.06); }
+.fibcard::before, .fibcard::after { content: ""; position: absolute; top: calc(var(--fy, 108px) - 1.5px); width: 15px; height: 3px; background: #333; }   /* fiber through the card padding */
+.fibcard::before { left: 0; } .fibcard::after { right: 0; }
+.fibcard .detbox label { grid-template-columns: 1fr 118px; font-size: 13px; }
+.seg { display: flex; border: 1px solid #b9c1ca; border-radius: 8px; overflow: hidden; }
+.seg button { flex: 1; border: 0; border-radius: 0; background: #fff; padding: 5px; }
+.seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
+.fdraw { width: 100%; height: auto; display: block; margin: 6px 0 4px; }
+.fdraw .fl { stroke: #444; stroke-width: 3; } .fdraw .coil { fill: none; stroke: #444; stroke-width: 1.8; }
+.frow { grid-template-columns: 1fr 130px; }
+.hint { font-size: 12px; color: var(--muted); margin: 4px 0; }
+.lfoot { padding: 4px 24px 8px; }
+.lfoot summary { cursor: pointer; color: var(--accent); font-weight: 600; margin: 6px 0; }
+.ltab { border-collapse: collapse; width: 100%; font-size: 13.5px; margin-top: 6px; background: var(--card); }
+.ltab th { text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); }
+.ltab td { padding: 3px 8px 3px 0; border-bottom: 1px solid #eef0f3; }
+.ltab td.v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ltab tr.big td { font-weight: 600; }
+.ltab tr.part td { color: var(--muted); font-size: 12.5px; }
+.note { color: var(--muted); font-size: 12.5px; max-width: 1100px; }
+@media (max-width: 1100px) {
+  .linkgrid { grid-template-columns: 1fr; row-gap: 12px; }
+  .mux, .item::after, .fibcard::before, .fibcard::after { display: none; }
+}
+
+/* single-pump tab */
+[hidden] { display: none !important; }
+.crow { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; }
+.crow > input { width: 100%; }
+.seg.sm button { font-size: 13px; padding: 3px 6px; }
+.fold2 { margin: 6px 0; }
+.fold2 > summary { cursor: pointer; color: var(--accent); font-size: 13.5px; padding: 3px 0; }
+.fold2[open] > summary { margin-bottom: 4px; }
+#controls .fold2 label { grid-template-columns: 1fr 170px; }
+.shiftline { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.shiftline b { color: var(--fg); }
+.rcards { display: flex; flex-wrap: wrap; gap: 10px; }
+.rcard { flex: 1 1 260px; border: 1px solid var(--line); border-left: 4px solid #1f5fa8; border-radius: 8px; padding: 8px 12px; background: #fcfdfe; }
+.rcard.backward { border-left-color: #d0711b; }
+.rtitle { font-size: 12.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.rcard .big { font-size: 28px; font-weight: 700; color: #1f5fa8; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.rcard.backward .big { color: #b35f12; }
+.rcard .big span { font-size: 14px; font-weight: 500; color: var(--muted); }
+.rcard .sub { font-size: 13px; color: var(--muted); }
+#summary .fold2 table { margin-top: 2px; }
+#summary .err { margin: 4px 0; }
+.rwarn { color: var(--warn); font-size: 12.5px; margin-top: 4px; }
+.pinfo { font-size: 12px; color: var(--muted); text-align: right; margin-top: -2px; }
+.fibtitle { font-size: 18px; font-weight: 700; }

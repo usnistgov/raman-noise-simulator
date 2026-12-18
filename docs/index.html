@@ -13,30 +13,34 @@
   <p class="sub">Absolute spontaneous Raman scattering in standard single-mode fiber (SMF-28), from &minus;50 to +50&nbsp;THz &middot; model <span id="version"></span></p>
 </header>
 
+<nav class="tabs"><button type="button" id="tb-single" class="on">Single pump</button><button type="button" id="tb-link">Network link</button></nav>
+
+<div id="tab-single">
 <main>
 <section class="panel" id="controls" aria-label="Inputs">
   <fieldset>
-    <legend>Pump and detection</legend>
-    <label>Pump wavelength (nm)<input id="lp" type="number" step="0.01" value="1310"></label>
-    <label>Detection wavelength (nm)<input id="ls" type="number" step="0.01" value="1550"></label>
-    <label>Pump power<span class="pair"><input id="pw" type="number" step="any" value="1"><select id="pwu"><option>mW</option><option>dBm</option></select></span></label>
-    <label>Pump power given at fiber<select id="pumpAt"><option value="input">input</option><option value="output">output</option></select></label>
-    <label>Detection bandwidth<span class="pair"><input id="bw" type="number" step="any" value="100"><select id="bwu"><option>GHz</option><option>nm</option></select></span></label>
+    <legend>Pump</legend>
+    <div class="crow"><span class="lbl">Wavelength</span><span class="pair2"><select id="lpg" aria-label="Pump channel type"><option value="custom">Any λ</option><option value="dwdm100">DWDM 100G</option><option value="dwdm50">DWDM 50G</option><option value="cwdm">CWDM</option></select><span class="unitbox"><input id="lp" type="number" step="0.01" value="1310" aria-label="Pump wavelength"><i>nm</i></span><select id="lpc" aria-label="Pump channel" hidden></select></span></div>
+    <div class="crow"><span class="lbl">Power</span><span class="unitbox"><input id="pw" type="number" step="any" value="1" aria-label="Pump power"><select id="pwu" aria-label="Power unit"><option>mW</option><option>dBm</option></select></span></div>
+    <div class="crow"><span class="lbl">Power given at</span><span class="seg sm" data-for="pumpAt"><button type="button" data-v="input">fiber input</button><button type="button" data-v="output">fiber output</button></span><input type="hidden" id="pumpAt" value="input"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Detection</legend>
+    <div class="crow"><span class="lbl">Wavelength</span><span class="pair2"><select id="lsg" aria-label="Detection channel type"><option value="custom">Any λ</option><option value="dwdm100">DWDM 100G</option><option value="dwdm50">DWDM 50G</option><option value="cwdm">CWDM</option></select><span class="unitbox"><input id="ls" type="number" step="0.01" value="1550" aria-label="Detection wavelength"><i>nm</i></span><select id="lsc" aria-label="Detection channel" hidden></select></span></div>
+    <div class="crow"><span class="lbl">Filter bandwidth</span><span class="unitbox"><input id="bw" type="number" step="any" value="100" aria-label="Detection bandwidth"><select id="bwu" aria-label="Bandwidth unit"><option>GHz</option><option>nm</option></select></span></div>
+    <details class="fold2"><summary>Detector: <span id="detSum">ideal</span></summary>
+      <div class="crow"><span class="lbl">Efficiency η</span><input id="eta" type="number" step="any" min="0" max="1" value="1"></div>
+      <div class="crow"><span class="lbl">Dark counts</span><span class="unitbox"><input id="dark" type="number" step="any" min="0" value="0"><i>/s</i></span></div>
+      <div class="crow"><span class="lbl">Dead time</span><span class="unitbox"><input id="dead" type="number" step="any" min="0" value="0"><i>ns</i></span></div>
+    </details>
   </fieldset>
   <fieldset>
     <legend>Fiber</legend>
-    <label>Length (km)<input id="L" type="number" step="any" min="0.001" value="25"></label>
-    <label>Temperature (&deg;C)<input id="T" type="number" step="any" value="21"></label>
-    <label>Raman direction<select id="dir"><option value="forward">forward (co-propagating)</option><option value="backward">backward (counter-propagating)</option><option value="both">both</option></select></label>
+    <div class="crow"><span class="lbl">Length</span><span class="unitbox"><input id="L" type="number" step="any" min="0.001" value="25"><i>km</i></span></div>
+    <div class="crow"><span class="lbl">Temperature</span><span class="unitbox"><input id="T" type="number" step="any" value="21"><i>°C</i></span></div>
+    <div class="crow"><span class="lbl">Raman noise</span><span class="seg sm" data-for="dir"><button type="button" data-v="forward">forward</button><button type="button" data-v="backward">backward</button><button type="button" data-v="both">both</button></span><input type="hidden" id="dir" value="forward"></div>
   </fieldset>
-  <fieldset>
-    <legend>Detector</legend>
-    <label>Detection efficiency &eta;<input id="eta" type="number" step="any" min="0" max="1" value="1"></label>
-    <label>Dark counts (counts/s)<input id="dark" type="number" step="any" min="0" value="0"></label>
-    <label>Dead time (ns)<input id="dead" type="number" step="any" min="0" value="0"></label>
-  </fieldset>
-  <fieldset>
-    <legend>Plots</legend>
+  <details class="fold2"><summary>Plot options</summary>
     <label>Spectrum shows<select id="yq">
       <option value="rate">photon rate at the fiber end</option>
       <option value="counts">detected count rate</option>
@@ -51,7 +55,7 @@
       <option value="L">fiber length</option>
       <option value="P">pump power</option>
       <option value="T">temperature</option></select></label>
-  </fieldset>
+  </details>
   <p class="buttons"><button id="reset" type="button">Reset</button> <button id="csv" type="button">Download spectrum (CSV)</button> <button id="link" type="button">Copy link to these settings</button></p>
 </section>
 
@@ -62,12 +66,28 @@
   <div id="vsPlot" class="plot"></div>
 </section>
 </main>
+</div>
+
+<div id="tab-link" hidden>
+<p class="lintro">Build your link: add the classical channels and quantum receivers at each end. The Raman noise counts update as you type.</p>
+<ul id="lWarn" class="warnlist"></ul>
+<div class="linkgrid" id="linkApp">
+  <section class="endcard" id="endA" aria-label="End A"></section>
+  <div class="mux" id="muxA" aria-hidden="true"></div>
+  <section class="fibcard" id="fibCard" aria-label="Fiber"></section>
+  <div class="mux" id="muxB" aria-hidden="true"></div>
+  <section class="endcard endB" id="endB" aria-label="End B"></section>
+</div>
+<div class="lfoot">
+  <details><summary>Results table</summary><div id="lResults"></div></details>
+  <p class="buttons"><button id="lReset" type="button">Reset</button> <button id="lCsv" type="button">Download results (CSV)</button></p>
+  <p class="note">Spontaneous Raman scattering only, from the same model as the single-pump tab. Not included: leakage of classical light through the quantum filter, four-wave mixing, Rayleigh backscattering, and Raman power transfer between classical channels. A classical channel sent from the same end as a receiver gives backward (counter-propagating) Raman noise there; one sent from the other end gives forward (co-propagating) noise. Count rate = &eta;&middot;N + dark counts, with a non-paralyzable dead time. With several classical channels, the model uncertainty is taken as fully correlated.</p>
+</div>
+</div>
 
 <section class="about">
   <h2>About the model</h2>
-  <p>The Raman coefficient &beta; is the number of spontaneous Raman photons generated per pump photon, per kilometer of fiber and per gigahertz of detection bandwidth. It is described by 14 vibrational lines of silica fitted to absolutely calibrated measurements on the Stokes side of the spectrum (pump wavelengths 1270&ndash;1610&nbsp;nm, Raman shifts up to +49.5&nbsp;THz, relative root-mean-square deviation 3.0%). The anti-Stokes side follows from detailed balance, &beta;(&minus;&Delta;&nu;)/&beta;(&Delta;&nu;) = exp(&minus;h&Delta;&nu;/k<sub>B</sub>T), and agrees with the anti-Stokes measurements down to the detection limit at &minus;36&nbsp;THz. The relative standard uncertainty of the model is 3.5&ndash;4.4% (k&nbsp;=&nbsp;1) over &minus;50 to +50&nbsp;THz, shown as the shaded band.</p>
-  <p>For a pump wavelength &lambda;<sub>p</sub> and a detection wavelength &lambda;<sub>s</sub>, &beta;(&lambda;<sub>p</sub>,&lambda;<sub>s</sub>) = &beta;<sub>1550</sub>(&Delta;&nu;) &middot; A<sub>eff</sub>(1550,1550)/A<sub>eff</sub>(&lambda;<sub>p</sub>,&lambda;<sub>s</sub>) &middot; 1550<sup>2</sup>/(&lambda;<sub>p</sub>&lambda;<sub>s</sub>). The photon rate leaving the fiber is N = &Phi;<sub>p</sub> &int;<sub>B</sub>&beta; d&nu; &middot; L<sub>eff</sub>, with the pump photon rate &Phi;<sub>p</sub> launched into the fiber and the effective length L<sub>eff</sub> = (e<sup>&minus;&alpha;<sub>p</sub>L</sup> &minus; e<sup>&minus;&alpha;<sub>s</sub>L</sup>)/(&alpha;<sub>s</sub> &minus; &alpha;<sub>p</sub>) for forward scattering (exits at the far end) or (1 &minus; e<sup>&minus;(&alpha;<sub>p</sub>+&alpha;<sub>s</sub>)L</sup>)/(&alpha;<sub>p</sub>+&alpha;<sub>s</sub>) for backward scattering (exits at the pump input). The attenuation &alpha;(&lambda;) is the fitted model of the measured fiber (1220&ndash;1700&nbsp;nm). The temperature enters through the thermal factor, tested from 20 to 50&nbsp;&deg;C. The detected count rate includes the detection efficiency, dark counts and a non-paralyzable dead time.</p>
-  <p>Validity: standard single-mode fiber of the SMF-28 type, Raman shifts from &minus;50 to +50&nbsp;THz (the band within 0.25&nbsp;THz of the pump was not measured), spontaneous regime (a warning appears when stimulated Raman gain exceeds 0.1&nbsp;dB). Other fibers of the same type may differ in attenuation and effective area.</p>
+  <p>The simulator uses the absolute model of spontaneous Raman scattering in standard single-mode fiber (SMF-28) from Rahmouni et al. (see Citation), valid from &minus;50 to +50&nbsp;THz with a relative standard uncertainty of 2.3&ndash;3.6% (k&nbsp;=&nbsp;1). Definitions, equations and the range of validity are given in the paper.</p>
   <h2>Citation</h2>
   <p id="cite">A. Rahmouni et al., absolute spontaneous Raman scattering in standard single-mode fiber (manuscript in preparation). The reference will be added here on publication.</p>
   <p>Repository: <a id="repo" href="https://github.com/usnistgov/raman-noise-simulator">github.com/usnistgov/raman-noise-simulator</a>.</p>
@@ -82,5 +102,6 @@
 <script src="model_parameters.js"></script>
 <script src="raman_model.js"></script>
 <script src="app.js"></script>
+<script src="link.js"></script>
 </body>
 </html>
