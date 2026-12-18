@@ -50,7 +50,7 @@
   <fieldset>
     <legend>Detection</legend>
     <div class="crow"><span class="lbl">Wavelength</span><span class="pair2"><select id="lsg" aria-label="Detection channel type"><option value="custom">Any λ</option><option value="dwdm100">DWDM 100G</option><option value="dwdm50">DWDM 50G</option><option value="cwdm">CWDM</option></select><span class="unitbox"><input id="ls" type="number" step="0.01" value="1550" aria-label="Detection wavelength"><i>nm</i></span><select id="lsc" aria-label="Detection channel" hidden></select></span></div>
-    <div class="crow"><span class="lbl">Filter bandwidth</span><span class="unitbox"><input id="bw" type="number" step="any" value="100" aria-label="Detection bandwidth"><select id="bwu" aria-label="Bandwidth unit"><option>GHz</option><option>nm</option></select></span></div>
+    <div class="crow"><span class="lbl" title="Noise-equivalent bandwidth: integral of the filter transmission divided by its peak. This is not the channel spacing. Defaults are typical commercial values (DWDM 100 GHz grid: 0.5 nm = 62 GHz). A wide flat-top 100 GHz filter measured at NIST passes 83 GHz. Enter your filter's value if known.">Filter bandwidth (noise-equivalent)</span><span class="unitbox"><input id="bw" type="number" step="any" value="100" aria-label="Detection bandwidth"><select id="bwu" aria-label="Bandwidth unit"><option>GHz</option><option>nm</option></select></span></div>
     <details class="fold2"><summary>Detector: <span id="detSum">ideal</span></summary>
       <div class="crow"><span class="lbl">Efficiency η</span><input id="eta" type="number" step="any" min="0" max="1" value="1"></div>
       <div class="crow"><span class="lbl">Dark counts</span><span class="unitbox"><input id="dark" type="number" step="any" min="0" value="0"><i>/s</i></span></div>
@@ -110,7 +110,7 @@
 
 <section class="about">
   <h2>About the model</h2>
-  <p>The simulator uses the absolute model of spontaneous Raman scattering in standard single-mode fiber (SMF-28) from Rahmouni et al. (see Citation), valid from &minus;50 to +50&nbsp;THz with a relative standard uncertainty of 2.3&ndash;3.6% (k&nbsp;=&nbsp;1). Definitions, equations and the range of validity are given in the paper.</p>
+  <p>The simulator uses the absolute model of spontaneous Raman scattering in standard single-mode fiber (SMF-28) from Rahmouni et al. (see Citation), valid from &minus;50 to +50&nbsp;THz with a relative standard uncertainty of 2.3&ndash;3.6% (k&nbsp;=&nbsp;1). Definitions, equations and the range of validity are given in the paper. The filter bandwidth is the noise-equivalent width of the detection filter, not the channel spacing; the DWDM and CWDM defaults are typical commercial values.</p>
   <h2>Citation</h2>
   <p id="cite">A. Rahmouni et al., absolute spontaneous Raman scattering in standard single-mode fiber (manuscript in preparation). The reference will be added here on publication.</p>
   <p>Repository: <a id="repo" rel="external" href="https://github.com/usnistgov/raman-noise-simulator">github.com/usnistgov/raman-noise-simulator</a>.</p>

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 (2026-12-18)
+
+- Filter bandwidth is now the noise-equivalent bandwidth of the detection filter (integral of the transmission
+  divided by its peak), not the channel spacing. Choosing a grid sets typical commercial values: DWDM 100 GHz
+  grid 62 GHz (0.5 nm), DWDM 50 GHz grid 31 GHz, CWDM 13 nm (was 100 GHz, 50 GHz and 13 nm). A wide flat-top
+  100 GHz DWDM filter measured at NIST passes 83 GHz. The value can be edited.
+- Single-pump tab: choosing a DWDM or CWDM detection channel now also sets this bandwidth.
+- Model and uncertainty unchanged.
+
 ## 1.1.0 (2026-12-18)
 
 - Model refitted with the measured wavelength scale (detection and pump wavelengths referenced to an ITU DWDM

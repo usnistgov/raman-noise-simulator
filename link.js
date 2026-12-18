@@ -17,7 +17,7 @@
   function dwdmList(step) { var o = []; for (var n = 17; n <= 61 + 1e-9; n += step) o.push(Math.round(n * 10) / 10); return o; }
   function wavelength(r) { return r.grid === "custom" ? r.nm : (r.grid === "cwdm" ? r.ch : dwdmNm(r.ch)); }
   function defaultCh(grid) { return grid === "cwdm" ? 1551 : 35; }
-  function defaultBw(grid) { return grid === "cwdm" ? { bw: 13, bwu: "nm" } : { bw: grid === "dwdm50" ? 50 : 100, bwu: "GHz" }; }
+  function defaultBw(grid) { return grid === "cwdm" ? { bw: 13, bwu: "nm" } : { bw: grid === "dwdm50" ? 31 : 62, bwu: "GHz" }; }
   function chLabel(r) {
     var lam = wavelength(r).toFixed(2) + " nm";
     return r.grid === "dwdm100" || r.grid === "dwdm50" ? "ch " + r.ch + " · " + lam : (r.grid === "cwdm" ? "CWDM " + r.ch + " nm" : lam);
@@ -129,7 +129,7 @@
     var s = "<div class=\"item rx\" data-kind=rx data-id=" + r.id + " style=\"--c:" + QCOL + "\">"
       + "<div class=ihead><span class=badge>Rx" + (S.rx.indexOf(r) + 1) + "</span>Quantum receiver<button type=button class=x data-act=del title=Remove>×</button></div>"
       + "<div class=irow>" + gridSel(r) + chSel(r, "rx") + "</div>"
-      + "<div class=irow><span class=lbl>Filter bandwidth</span><span class=unitbox><input data-k=bw type=number step=any min=0 value=\"" + r.bw + "\"><select data-k=bwu>" + opt("GHz", "GHz", r.bwu) + opt("nm", "nm", r.bwu) + "</select></span></div>"
+      + "<div class=irow><span class=lbl title="Noise-equivalent bandwidth: integral of the filter transmission divided by its peak. This is not the channel spacing. Defaults are typical commercial values (DWDM 100 GHz grid: 0.5 nm = 62 GHz). A wide flat-top 100 GHz filter measured at NIST passes 83 GHz. Enter your filter's value if known.">Filter bandwidth (noise-equivalent)</span><span class=unitbox><input data-k=bw type=number step=any min=0 value=\"" + r.bw + "\"><select data-k=bwu>" + opt("GHz", "GHz", r.bwu) + opt("nm", "nm", r.bwu) + "</select></span></div>"
       + "<button type=button class=fold data-act=det>" + (r.open ? "▾" : "▸") + " Detector: <span class=ds>" + detSummary(r) + "</span></button>";
     if (r.open) s += "<div class=detbox>"
       + "<label>Efficiency η<input data-k=eta type=number step=any min=0 max=1 value=\"" + r.eta + "\"></label>"

@@ -227,6 +227,9 @@
       var g = el(w + "g").value, prev = el(w + "c").hidden ? parseFloat(el(w).value) : gridNm(el(w + "c").getAttribute("data-g") || "dwdm100", el(w + "c").value);
       if (g === "custom") el(w).value = Math.round(prev * 100) / 100;
       else { el(w).value = prev; fillCh(w, g, nearestCh(g, prev)); el(w + "c").setAttribute("data-g", g); }
+      if (w === "ls" && g !== "custom") {                // typical noise-equivalent bandwidth of the grid (not the spacing)
+        el("bwu").value = g === "cwdm" ? "nm" : "GHz"; el("bw").value = g === "cwdm" ? 13 : (g === "dwdm50" ? 31 : 62);
+      }
       showGrid(w); update();
     });
   });
