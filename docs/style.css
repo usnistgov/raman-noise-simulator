@@ -124,3 +124,4 @@ a { color: var(--accent); }
 .rwarn { color: var(--warn); font-size: 12.5px; margin-top: 4px; }
 .pinfo { font-size: 12px; color: var(--muted); text-align: right; margin-top: -2px; }
 .fibtitle { font-size: 18px; font-weight: 700; }
+.pinfo { font-weight: 700; }

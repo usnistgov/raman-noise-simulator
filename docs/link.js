@@ -230,7 +230,8 @@
       var o = otherPower(t);
       b.textContent = isFinite(o) ? (t.pmode === "received" ? "launch power: " : "received at end " + (t.end === "A" ? "B" : "A") + ": ") + (Math.abs(o) < 0.05 ? 0 : o).toFixed(1) + " dBm" : "";
     });
-    var R = compute(), rows = [], csv = ["receiver,end,wavelength_nm,bandwidth_GHz,photons_per_s,power_dBm,count_rate_per_s,u_rel_k1"];
+    var totN = 0, totC = 0, totTx = S.tx.map(function () { return 0; });
+    var R = compute(), rows = [], csv = ["receiver,end,wavelength_nm,bandwidth_GHz,detection_efficiency,photons_per_s,power_dBm,count_rate_per_s,u_rel_k1" + S.tx.map(function (t, k) { return ",from_tx" + (k + 1) + "_photons_per_s"; }).join("")];
     S.rx.forEach(function (r, j) {
       var o = R.byRx[r.id], box = el("res-" + r.id);
       if (!box) return;
@@ -258,10 +259,20 @@
         + "<div class=sub>" + num(o.N) + " Raman photons/s · " + (isFinite(o.P_dBm) ? o.P_dBm.toFixed(1) + " dBm" : "–") + " · ±" + (isFinite(o.u) ? (100 * o.u).toFixed(1) : "–") + " % (k = 1)</div>"
         + (o.parts.length > 1 ? "<div class=bar>" + bar + "</div>" : "") + leg
         + o.warn.map(function (w) { return "<div class=rwarn>⚠ " + w.charAt(0).toUpperCase() + w.slice(1) + "</div>"; }).join("");
-      csv.push([j + 1, r.end, wavelength(r).toFixed(3), o.bw.toPrecision(5), o.N.toPrecision(5), o.P_dBm.toFixed(3), o.counts.toPrecision(5), o.u.toFixed(4)].join(","));
+      totN += o.N; totC += o.counts;
+      csv.push([j + 1, r.end, wavelength(r).toFixed(3), o.bw.toPrecision(5), r.eta, o.N.toPrecision(5), o.P_dBm.toFixed(3), o.counts.toPrecision(5), o.u.toFixed(4)].concat(S.tx.map(function (t) { var n = 0; o.parts.forEach(function (p) { if (p.tx === t) n += p.N; }); totTx[S.tx.indexOf(t)] += n; return n.toPrecision(5); })).join(","));
     });
     el("lResults").innerHTML = "<table class=ltab><tr><th>Rx</th><th>End</th><th>Channel</th><th>Filter</th><th>Raman photons/s</th><th>Power</th><th>Counts/s</th><th>u (k = 1)</th></tr>" + rows.join("") + "</table>";
-    lastCsv = csv.join("\n");
+    var hdr = ["# Raman noise simulator " + M.version + ", network link (Raman only)",
+      "# Fiber: " + f.L + " km, " + f.T + " C, extra attenuation " + f.x + " dB/km, MUX loss end A " + f.lossA + " dB, end B " + f.lossB + " dB",
+      "# Classical channels (transmitters)", "# tx,end,channel,wavelength_nm,launch_power_dBm,received_power_dBm"];
+    S.tx.forEach(function (t, k) {
+      var o2 = otherPower(t), pl = t.pmode === "received" ? o2 : t.p, pr = t.pmode === "received" ? t.p : o2;
+      hdr.push("# " + [k + 1, t.end, "\"" + chLabel(t) + "\"", wavelength(t).toFixed(3), (+pl).toFixed(2), (+pr).toFixed(2)].join(","));
+    });
+    hdr.push("# Quantum channels (receivers): Raman noise");
+    csv.push(["total", "", "", "", "", totN.toPrecision(5), "", totC.toPrecision(5), ""].concat(totTx.map(function (n) { return n.toPrecision(5); })).join(","));
+    lastCsv = hdr.join("\n") + "\n" + csv.join("\n");
     el("lWarn").innerHTML = R.warn.map(function (w) { return "<li>" + w + "</li>"; }).join("");
     requestAnimationFrame(drawMux);
   }
@@ -311,7 +322,7 @@
   el("lCsv").addEventListener("click", function () {
     if (!lastCsv) return;
     var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["# Raman noise simulator " + M.version + ", network link (Raman only), fiber " + S.f.L + " km, " + S.f.T + " C\n" + lastCsv + "\n"], { type: "text/csv" }));
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + lastCsv + "\n"], { type: "text/csv" }));
     a.download = "raman_link_noise.csv"; a.click();
   });
 
