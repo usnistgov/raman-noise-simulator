@@ -25,8 +25,8 @@ button:hover { background: #e6eaef; }
 #summary th { text-align: left; font-size: 13px; color: var(--muted); font-weight: 600; padding: 6px 8px 2px 0; }
 #warnings { margin: 8px 0; padding-left: 18px; color: var(--warn); font-size: 14px; }
 .plot { width: 100%; height: 380px; margin-top: 8px; }
-.about, footer:not(.nist-footer) { padding: 4px 24px 8px; max-width: 1100px; font-size: 14px; }
-footer:not(.nist-footer) { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); margin-top: 12px; }
+.about, footer { padding: 4px 24px 8px; max-width: 1100px; font-size: 14px; }
+footer { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); margin-top: 12px; }
 .disclaimer { font-size: 11.5px; }
 a { color: var(--accent); }
 /* tabs */
@@ -124,3 +124,4 @@ a { color: var(--accent); }
 .rwarn { color: var(--warn); font-size: 12.5px; margin-top: 4px; }
 .pinfo { font-size: 12px; color: var(--muted); text-align: right; margin-top: -2px; }
 .fibtitle { font-size: 18px; font-weight: 700; }
+.pinfo { font-weight: 700; }
