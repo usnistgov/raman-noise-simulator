@@ -20,7 +20,7 @@
   function defaultBw(grid) { return grid === "cwdm" ? { bw: 13, bwu: "nm" } : { bw: grid === "dwdm50" ? 31 : 62, bwu: "GHz" }; }
   function chLabel(r) {
     var lam = wavelength(r).toFixed(2) + " nm";
-    return r.grid === "dwdm100" || r.grid === "dwdm50" ? "ch " + r.ch + " · " + lam : (r.grid === "cwdm" ? "CWDM " + r.ch + " nm" : lam);
+    return r.grid === "dwdm100" || r.grid === "dwdm50" ? "ch " + r.ch + " · " + lam : (r.grid === "cwdm" ? "CWDM " + (r.ch - 1) + " nm (ITU " + r.ch + ")" : lam);
   }
 
   // ------------------------------------------------------------ state
@@ -110,7 +110,7 @@
     if (r.grid === "custom") return "<span class=unitbox><input data-k=nm type=number step=any value=\"" + r.nm + "\" aria-label=\"Wavelength\"><i>nm</i></span>";
     var L = r.grid === "cwdm" ? CWDM : dwdmList(r.grid === "dwdm50" ? 0.5 : 1);
     return "<select data-k=ch aria-label=Channel>" + L.map(function (v) {
-      var u = usedBy(kind, r.grid, v), t = (r.grid === "cwdm" ? v + " nm" : "ch " + v + " · " + dwdmNm(v).toFixed(2)) + (u.length ? " (" + u.join(", ") + ")" : "");
+      var u = usedBy(kind, r.grid, v), t = (r.grid === "cwdm" ? (v - 1) + " nm (ITU " + v + ")" : "ch " + v + " · " + dwdmNm(v).toFixed(2)) + (u.length ? " (" + u.join(", ") + ")" : "");
       return opt(v, t, r.ch).replace("<option ", u.length && String(v) !== String(r.ch) ? "<option disabled " : "<option ");
     }).join("") + "</select>";
   }

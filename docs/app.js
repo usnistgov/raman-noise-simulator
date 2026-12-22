@@ -26,7 +26,7 @@
   function fillCh(w, g, cur) {
     var L = chList(g);
     el(w + "c").innerHTML = L.map(function (v) {
-      return "<option value=\"" + v + "\">" + (g === "cwdm" ? v + " nm" : "ch " + v + " · " + dwdmNm(v).toFixed(2) + " nm") + "</option>";
+      return "<option value=\"" + v + "\">" + (g === "cwdm" ? (v - 1) + " nm (ITU " + v + ")" : "ch " + v + " · " + dwdmNm(v).toFixed(2) + " nm") + "</option>";
     }).join("");
     el(w + "c").value = L.map(String).indexOf(String(cur)) >= 0 ? cur : nearestCh(g, parseFloat(el(w).value));
   }
